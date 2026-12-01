@@ -19,7 +19,6 @@ if typing.TYPE_CHECKING:
     from .dub.client import AsyncDubClient, DubClient
     from .folders.client import AsyncFoldersClient, FoldersClient
     from .image_translation.client import AsyncImageTranslationClient, ImageTranslationClient
-    from .personalize_video.client import AsyncPersonalizeVideoClient, PersonalizeVideoClient
     from .languages.client import AsyncLanguagesClient, LanguagesClient
     from .project_setup.client import AsyncProjectSetupClient, ProjectSetupClient
     from .story.client import AsyncStoryClient, StoryClient
@@ -149,7 +148,6 @@ class CambAI:
         self._dub: typing.Optional[DubClient] = None
         self._folders: typing.Optional[FoldersClient] = None
         self._image_translation: typing.Optional[ImageTranslationClient] = None
-        self._personalize_video: typing.Optional[PersonalizeVideoClient] = None
         self._languages: typing.Optional[LanguagesClient] = None
         self._story: typing.Optional[StoryClient] = None
         self._subtitles: typing.Optional[SubtitlesClient] = None
@@ -284,14 +282,6 @@ class CambAI:
 
             self._image_translation = ImageTranslationClient(client_wrapper=self._client_wrapper)
         return self._image_translation
-
-    @property
-    def personalize_video(self):
-        if self._personalize_video is None:
-            from .personalize_video.client import PersonalizeVideoClient  # noqa: E402
-
-            self._personalize_video = PersonalizeVideoClient(client_wrapper=self._client_wrapper)
-        return self._personalize_video
 
     @property
     def languages(self):
@@ -515,7 +505,6 @@ class AsyncCambAI:
         self._dub: typing.Optional[AsyncDubClient] = None
         self._folders: typing.Optional[AsyncFoldersClient] = None
         self._image_translation: typing.Optional[AsyncImageTranslationClient] = None
-        self._personalize_video: typing.Optional[AsyncPersonalizeVideoClient] = None
         self._languages: typing.Optional[AsyncLanguagesClient] = None
         self._story: typing.Optional[AsyncStoryClient] = None
         self._subtitles: typing.Optional[AsyncSubtitlesClient] = None
@@ -674,14 +663,6 @@ class AsyncCambAI:
 
             self._image_translation = AsyncImageTranslationClient(client_wrapper=self._client_wrapper)
         return self._image_translation
-
-    @property
-    def personalize_video(self):
-        if self._personalize_video is None:
-            from .personalize_video.client import AsyncPersonalizeVideoClient  # noqa: E402
-
-            self._personalize_video = AsyncPersonalizeVideoClient(client_wrapper=self._client_wrapper)
-        return self._personalize_video
 
     @property
     def languages(self):
