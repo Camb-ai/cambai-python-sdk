@@ -737,6 +737,8 @@ See [`examples/image_translation.py`](examples/image_translation.py) for a compl
 
 Re-tell a video for a specific audience: the same facts, speakers and timing, phrased for the people you name in the prompt.
 
+Pass either `video_url` for a public link or `file_id` for a video uploaded through the Files API.
+
 ```python
 import time
 

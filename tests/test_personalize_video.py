@@ -51,6 +51,13 @@ class PersonalizeVideoTests(unittest.TestCase):
             self.assertEqual(json.loads(requests[0].content), {"video_url": VIDEO, "prompt": PROMPT})
             self.assertEqual(requests[0].headers["x-api-key"], "test-key")
 
+    def test_create_sends_a_file_id_upload(self):
+        _, requests = self.invoke(
+            lambda sdk: sdk.personalize_video.create_personalize_video(file_id="f-1", prompt=PROMPT),
+            asynchronous=False,
+        )
+        self.assertEqual(json.loads(requests[0].content), {"file_id": "f-1", "prompt": PROMPT})
+
     def test_create_forwards_the_optional_fields(self):
         _, requests = self.invoke(
             lambda sdk: sdk.personalize_video.create_personalize_video(

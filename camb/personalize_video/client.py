@@ -23,16 +23,18 @@ class PersonalizeVideoClient:
     def create_personalize_video(
         self,
         *,
-        video_url: str,
         prompt: str,
+        video_url: typing.Optional[str] = OMIT,
+        file_id: typing.Optional[str] = OMIT,
         keep_music: typing.Optional[bool] = OMIT,
         project_name: typing.Optional[str] = OMIT,
         folder_id: typing.Optional[int] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> OrchestratorPipelineCallResult:
         return self._raw_client.create_personalize_video(
-            video_url=video_url,
             prompt=prompt,
+            video_url=video_url,
+            file_id=file_id,
             keep_music=keep_music,
             project_name=project_name,
             folder_id=folder_id,
@@ -77,16 +79,18 @@ class AsyncPersonalizeVideoClient:
     async def create_personalize_video(
         self,
         *,
-        video_url: str,
         prompt: str,
+        video_url: typing.Optional[str] = OMIT,
+        file_id: typing.Optional[str] = OMIT,
         keep_music: typing.Optional[bool] = OMIT,
         project_name: typing.Optional[str] = OMIT,
         folder_id: typing.Optional[int] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> OrchestratorPipelineCallResult:
         _response = await self._raw_client.create_personalize_video(
-            video_url=video_url,
             prompt=prompt,
+            video_url=video_url,
+            file_id=file_id,
             keep_music=keep_music,
             project_name=project_name,
             folder_id=folder_id,
