@@ -632,7 +632,6 @@ class RawDubClient:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
-
     def create_personalize_video(
         self,
         *,
@@ -1425,7 +1424,6 @@ class AsyncRawDubClient:
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
 
     async def create_personalize_video(
         self,
