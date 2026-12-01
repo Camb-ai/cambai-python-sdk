@@ -62,6 +62,9 @@ if typing.TYPE_CHECKING:
     from .output_format import OutputFormat
     from .overdub_config import OverdubConfig
     from .personalize_video_result import PersonalizeVideoResult
+    from .personalize_video_run_summary import PersonalizeVideoRunSummary
+    from .personalize_video_runs_out import PersonalizeVideoRunsOut
+    from .personalize_video_share_out import PersonalizeVideoShareOut
     from .project_details import ProjectDetails
     from .revoicing_option import RevoicingOption
     from .run_i_ds_request_payload import RunIDsRequestPayload
@@ -145,6 +148,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "OverdubConfig": ".overdub_config",
     "PageRender": ".image_translation_project",
     "PersonalizeVideoResult": ".personalize_video_result",
+    "PersonalizeVideoRunSummary": ".personalize_video_run_summary",
+    "PersonalizeVideoRunsOut": ".personalize_video_runs_out",
+    "PersonalizeVideoShareOut": ".personalize_video_share_out",
     "ProjectDetails": ".project_details",
     "RegionBox": ".image_translation_project",
     "RegionTranslation": ".image_translation_project",
@@ -255,6 +261,9 @@ __all__ = [
     "OverdubConfig",
     "PageRender",
     "PersonalizeVideoResult",
+    "PersonalizeVideoRunSummary",
+    "PersonalizeVideoRunsOut",
+    "PersonalizeVideoShareOut",
     "ProjectDetails",
     "RegionBox",
     "RegionTranslation",

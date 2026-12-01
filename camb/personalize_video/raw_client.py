@@ -12,6 +12,8 @@ from ..types.http_validation_error import HttpValidationError
 from ..types.orchestrator_pipeline_call_result import OrchestratorPipelineCallResult
 from ..types.orchestrator_pipeline_result import OrchestratorPipelineResult
 from ..types.personalize_video_result import PersonalizeVideoResult
+from ..types.personalize_video_runs_out import PersonalizeVideoRunsOut
+from ..types.personalize_video_share_out import PersonalizeVideoShareOut
 
 OMIT = typing.cast(typing.Any, ...)
 
@@ -92,6 +94,29 @@ class RawPersonalizeVideoClient:
         )
         return HttpResponse(response=_response, data=_parse(_response, PersonalizeVideoResult))
 
+    def list_personalize_video_runs(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[PersonalizeVideoRunsOut]:
+        _response = self._client_wrapper.httpx_client.request(
+            "personalize-video-runs",
+            method="GET",
+            params={"limit": limit, "offset": offset},
+            request_options=request_options,
+        )
+        return HttpResponse(response=_response, data=_parse(_response, PersonalizeVideoRunsOut))
+
+    def create_personalize_video_share(
+        self, run_id: int, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[PersonalizeVideoShareOut]:
+        _response = self._client_wrapper.httpx_client.request(
+            f"personalize-video-share/{jsonable_encoder(run_id)}", method="POST", request_options=request_options
+        )
+        return HttpResponse(response=_response, data=_parse(_response, PersonalizeVideoShareOut))
+
 
 class AsyncRawPersonalizeVideoClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -132,3 +157,26 @@ class AsyncRawPersonalizeVideoClient:
             f"personalize-video-result/{jsonable_encoder(run_id)}", method="GET", request_options=request_options
         )
         return AsyncHttpResponse(response=_response, data=_parse(_response, PersonalizeVideoResult))
+
+    async def list_personalize_video_runs(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[PersonalizeVideoRunsOut]:
+        _response = await self._client_wrapper.httpx_client.request(
+            "personalize-video-runs",
+            method="GET",
+            params={"limit": limit, "offset": offset},
+            request_options=request_options,
+        )
+        return AsyncHttpResponse(response=_response, data=_parse(_response, PersonalizeVideoRunsOut))
+
+    async def create_personalize_video_share(
+        self, run_id: int, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[PersonalizeVideoShareOut]:
+        _response = await self._client_wrapper.httpx_client.request(
+            f"personalize-video-share/{jsonable_encoder(run_id)}", method="POST", request_options=request_options
+        )
+        return AsyncHttpResponse(response=_response, data=_parse(_response, PersonalizeVideoShareOut))

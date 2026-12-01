@@ -753,4 +753,10 @@ while True:
 
 result = client.personalize_video.get_personalize_video_result(status.run_id)
 print(result.video_url)
+
+share = client.personalize_video.create_personalize_video_share(status.run_id)
+print(share.share_url)
+
+for run in client.personalize_video.list_personalize_video_runs(limit=20).runs:
+    print(run.run_id, run.status, run.progress_pct, run.title)
 ```
