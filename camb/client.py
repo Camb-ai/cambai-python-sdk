@@ -25,6 +25,7 @@ if typing.TYPE_CHECKING:
     from .streaming.client import AsyncStreamingClient, StreamingClient
     from .subtitles.client import AsyncSubtitlesClient, SubtitlesClient
     from .text_to_audio.client import AsyncTextToAudioClient, TextToAudioClient
+    from .personalize.client import AsyncPersonalizeClient, PersonalizeClient
     from .text_to_speech.client import AsyncTextToSpeechClient, TextToSpeechClient
     from .text_to_voice.client import AsyncTextToVoiceClient, TextToVoiceClient
     from .transcription.client import AsyncTranscriptionClient, TranscriptionClient
@@ -154,6 +155,7 @@ class CambAI:
         self._translated_story: typing.Optional[TranslatedStoryClient] = None
         self._text_to_audio: typing.Optional[TextToAudioClient] = None
         self._text_to_voice: typing.Optional[TextToVoiceClient] = None
+        self._personalize: typing.Optional[PersonalizeClient] = None
         self._text_to_speech: typing.Optional[TextToSpeechClient] = None
         self._translation: typing.Optional[TranslationClient] = None
         self._transcription: typing.Optional[TranscriptionClient] = None
@@ -330,6 +332,14 @@ class CambAI:
 
             self._text_to_voice = TextToVoiceClient(client_wrapper=self._client_wrapper)
         return self._text_to_voice
+
+    @property
+    def personalize(self):
+        if self._personalize is None:
+            from .personalize.client import PersonalizeClient  # noqa: E402
+
+            self._personalize = PersonalizeClient(client_wrapper=self._client_wrapper)
+        return self._personalize
 
     @property
     def text_to_speech(self):
@@ -511,6 +521,7 @@ class AsyncCambAI:
         self._translated_story: typing.Optional[AsyncTranslatedStoryClient] = None
         self._text_to_audio: typing.Optional[AsyncTextToAudioClient] = None
         self._text_to_voice: typing.Optional[AsyncTextToVoiceClient] = None
+        self._personalize: typing.Optional[AsyncPersonalizeClient] = None
         self._text_to_speech: typing.Optional[AsyncTextToSpeechClient] = None
         self._translation: typing.Optional[AsyncTranslationClient] = None
         self._transcription: typing.Optional[AsyncTranscriptionClient] = None
@@ -711,6 +722,14 @@ class AsyncCambAI:
 
             self._text_to_voice = AsyncTextToVoiceClient(client_wrapper=self._client_wrapper)
         return self._text_to_voice
+
+    @property
+    def personalize(self):
+        if self._personalize is None:
+            from .personalize.client import AsyncPersonalizeClient  # noqa: E402
+
+            self._personalize = AsyncPersonalizeClient(client_wrapper=self._client_wrapper)
+        return self._personalize
 
     @property
     def text_to_speech(self):
