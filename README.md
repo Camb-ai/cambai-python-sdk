@@ -742,23 +742,23 @@ Pass either `video_url` for a public link or `file_id` for a video uploaded thro
 ```python
 import time
 
-created = client.dub.create_personalize_video(
+created = client.personalize.create_video(
     video_url="https://example.com/explainer.mp4",
     prompt="Explain this to ten-year-olds",
 )
 
 while True:
-    status = client.dub.get_personalize_video_status(created.task_id)
+    status = client.personalize.get_status(created.task_id)
     if status.status == "SUCCESS":
         break
     time.sleep(10)
 
-result = client.dub.get_personalize_video_result(status.run_id)
+result = client.personalize.get_result(status.run_id)
 print(result.video_url)
 
-share = client.dub.create_personalize_video_share(status.run_id)
+share = client.personalize.share_video(status.run_id)
 print(share.share_url)
 
-for run in client.dub.list_personalize_video_runs(limit=20).runs:
+for run in client.personalize.list_runs(limit=20).runs:
     print(run.run_id, run.status, run.progress_pct, run.title)
 ```
