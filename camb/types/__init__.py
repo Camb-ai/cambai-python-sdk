@@ -61,6 +61,7 @@ if typing.TYPE_CHECKING:
     from .orchestrator_pipeline_result_message import OrchestratorPipelineResultMessage
     from .output_format import OutputFormat
     from .overdub_config import OverdubConfig
+    from .personalize_video_result import PersonalizeVideoResult
     from .project_details import ProjectDetails
     from .revoicing_option import RevoicingOption
     from .run_i_ds_request_payload import RunIDsRequestPayload
@@ -143,6 +144,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "OutputFormat": ".output_format",
     "OverdubConfig": ".overdub_config",
     "PageRender": ".image_translation_project",
+    "PersonalizeVideoResult": ".personalize_video_result",
     "ProjectDetails": ".project_details",
     "RegionBox": ".image_translation_project",
     "RegionTranslation": ".image_translation_project",
@@ -252,6 +254,7 @@ __all__ = [
     "OutputFormat",
     "OverdubConfig",
     "PageRender",
+    "PersonalizeVideoResult",
     "ProjectDetails",
     "RegionBox",
     "RegionTranslation",
