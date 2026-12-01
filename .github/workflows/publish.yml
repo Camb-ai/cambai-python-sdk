@@ -1,0 +1,59 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type the version to publish, e.g. 1.6.8
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the sdist and wheel
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+
+      - name: Refuse to publish a version that does not match the input
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          version="$(python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          if [ "$version" != "${{ inputs.confirm }}" ]; then
+            echo "::error::pyproject.toml is $version, you asked for ${{ inputs.confirm }}"
+            exit 1
+          fi
+
+      - name: Check the metadata PyPI will render
+        run: twine check dist/*
+
+      - name: Prove the wheel imports and exposes the clients
+        run: |
+          python -m venv /tmp/check
+          /tmp/check/bin/pip install --quiet dist/*.whl
+          /tmp/check/bin/python -c "
+          from camb.client import CambAI
+          c = CambAI(api_key='x')
+          missing = [n for n in ('personalize', 'dub', 'text_to_speech') if not hasattr(c, n)]
+          assert not missing, f'wheel is missing {missing}'
+          print('wheel exposes', ', '.join(('personalize', 'dub', 'text_to_speech')))
+          "
+
+      - name: Upload to PyPI
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: twine upload --non-interactive dist/*
