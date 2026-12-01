@@ -22,6 +22,7 @@ The official Python SDK for interacting with Camb AI's powerful voice and audio 
 - **Soundscapes from Text**: Generate ambient audio and sound effects from textual descriptions.
 - **Transcripts & Subtitles**: Create async transcription/subtitle jobs and export TXT, SRT, or VTT results as raw data or files.
 - **Image Translation**: Localize images and PDFs into any language, with fine-tuning for individual text regions.
+- **Video Personalization**: Re-tell a video for a specific audience, re-voiced in the original speakers' voices.
 - **Live Transcription**: Stream microphone or file audio over a WebSocket and receive cumulative interim transcripts, word-level timing, and typed events.
 - Access to voice cloning, translation, and more (refer to full API documentation).
 
@@ -590,6 +591,7 @@ Check out the `examples/` directory for complete, runnable examples:
 - `transcription_formatting.py` - Async transcription with formatting options and TXT/SRT/VTT exports
 - `subtitles.py` - Subtitle job creation, polling, and language-specific TXT/SRT/VTT exports
 - `image_translation.py` - Translate an image, fine-tune a region, and download the results
+- `personalize_video.py` - Personalize a video for an audience and download the result
 - `translation.py` - Text translation workflow
 - `baseten_provider_example.py` - Using custom hosting providers
 - `live_transcription_microphone.py` - Stream microphone audio over the WebSocket
@@ -730,3 +732,33 @@ exported = client.image_translation.export_image_translation(
 ```
 
 See [`examples/image_translation.py`](examples/image_translation.py) for a complete example.
+
+### 9. Video Personalization
+
+Re-tell a video for a specific audience: the same facts, speakers and timing, phrased for the people you name in the prompt.
+
+Pass either `video_url` for a public link or `file_id` for a video uploaded through the Files API.
+
+```python
+import time
+
+created = client.dub.create_personalize_video(
+    video_url="https://example.com/explainer.mp4",
+    prompt="Explain this to ten-year-olds",
+)
+
+while True:
+    status = client.dub.get_personalize_video_status(created.task_id)
+    if status.status == "SUCCESS":
+        break
+    time.sleep(10)
+
+result = client.dub.get_personalize_video_result(status.run_id)
+print(result.video_url)
+
+share = client.dub.create_personalize_video_share(status.run_id)
+print(share.share_url)
+
+for run in client.dub.list_personalize_video_runs(limit=20).runs:
+    print(run.run_id, run.status, run.progress_pct, run.title)
+```
