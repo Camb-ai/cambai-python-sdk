@@ -320,9 +320,6 @@ An error's `message` can be an object containing `side`, `detail` and `agent`
 status, rather than a string. See [agentic_dubbing.py](examples/agentic_dubbing.py)
 for the complete create, poll and result flow.
 
-Backend production rollout is pending. Use only an environment with agentic
-support until it reaches production.
-
 #### Use your own SRT transcript or translation
 
 Pass SRT file contents in `source_transcript` and/or `target_transcripts`:
