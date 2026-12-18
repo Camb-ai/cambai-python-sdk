@@ -56,6 +56,8 @@ class RawDubClient:
         transcription_mode: typing.Optional[typing.Literal["fast", "slow"]] = "fast",
         source_transcript: typing.Optional[typing.Union[DubSRTInput, typing.Dict[str, typing.Any]]] = OMIT,
         target_transcripts: typing.Optional[typing.Sequence[typing.Union[DubTargetSRTInput, typing.Dict[str, typing.Any]]]] = OMIT,
+        mode: typing.Optional[typing.Literal["standard", "agentic"]] = OMIT,
+        prompt: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[OrchestratorPipelineCallResult]:
         """
@@ -94,6 +96,12 @@ class RawDubClient:
         target_transcripts : typing.Optional[typing.Sequence[typing.Union[DubTargetSRTInput, typing.Dict[str, typing.Any]]]]
             Optional translated SRT contents, one per requested target language.
 
+        mode : typing.Optional[typing.Literal["standard", "agentic"]]
+            Omit or use `standard` for the existing pipeline. `agentic` requires a target language.
+
+        prompt : typing.Optional[str]
+            Additional direction for agentic dubbing; ignored in standard mode.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -123,6 +131,8 @@ class RawDubClient:
                 "transcription_mode": transcription_mode,
                 "source_transcript": source_transcript,
                 "target_transcripts": target_transcripts,
+                "mode": mode,
+                "prompt": prompt,
             },
             headers={
                 "content-type": "application/json",
@@ -652,6 +662,8 @@ class AsyncRawDubClient:
         transcription_mode: typing.Optional[typing.Literal["fast", "slow"]] = "fast",
         source_transcript: typing.Optional[typing.Union[DubSRTInput, typing.Dict[str, typing.Any]]] = OMIT,
         target_transcripts: typing.Optional[typing.Sequence[typing.Union[DubTargetSRTInput, typing.Dict[str, typing.Any]]]] = OMIT,
+        mode: typing.Optional[typing.Literal["standard", "agentic"]] = OMIT,
+        prompt: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[OrchestratorPipelineCallResult]:
         """
@@ -690,6 +702,12 @@ class AsyncRawDubClient:
         target_transcripts : typing.Optional[typing.Sequence[typing.Union[DubTargetSRTInput, typing.Dict[str, typing.Any]]]]
             Optional translated SRT contents, one per requested target language.
 
+        mode : typing.Optional[typing.Literal["standard", "agentic"]]
+            Omit or use `standard` for the existing pipeline. `agentic` requires a target language.
+
+        prompt : typing.Optional[str]
+            Additional direction for agentic dubbing; ignored in standard mode.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -719,6 +737,8 @@ class AsyncRawDubClient:
                 "transcription_mode": transcription_mode,
                 "source_transcript": source_transcript,
                 "target_transcripts": target_transcripts,
+                "mode": mode,
+                "prompt": prompt,
             },
             headers={
                 "content-type": "application/json",
