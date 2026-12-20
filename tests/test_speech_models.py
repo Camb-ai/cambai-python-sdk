@@ -13,17 +13,22 @@ from camb.text_to_speech import (
 
 
 EXPECTED_SPEECH_MODELS = (
-    "mars-8.1-flash-beta",
-    "mars-8.1-pro-beta",
+    "mars-8.1-flash",
+    "mars-8.1-pro",
     "mars-x-instruct",
-    "mars-8.1-flash-reader",
     "mars-pro",
-    "mars-instruct",
     "mars-x.b-instruct",
     "mars-81-flash",
     "mars-81",
     "mars-omni",
+    "mars-instruct",
     "mars-flash",
+)
+
+REMOVED_MODELS = (
+    "mars-8.1-flash-reader",
+    "mars-8.1-flash-beta",
+    "mars-8.1-pro-beta",
 )
 
 INVALID_LEGACY_MODELS = (
@@ -54,8 +59,13 @@ class SpeechModelTypeTests(unittest.TestCase):
         self.assertIs(CreateStreamTtsRequestPayloadSpeechModel, TtsSpeechModel)
         literals = _extract_literal_values(CreateStreamTtsRequestPayloadSpeechModel)
         self.assertEqual(literals, EXPECTED_SPEECH_MODELS)
-        self.assertEqual(literals[0], "mars-8.1-flash-beta")
-        self.assertEqual(literals[-1], "mars-flash")
+        self.assertEqual(literals[0], "mars-8.1-flash")
+        self.assertEqual(literals[-2:], ("mars-instruct", "mars-flash"))
+        for removed in REMOVED_MODELS:
+            self.assertNotIn(removed, literals)
+        for literal in literals:
+            self.assertNotIn("-beta", literal)
+            self.assertNotIn("reader", literal)
         for invalid in INVALID_LEGACY_MODELS:
             self.assertNotIn(invalid, literals)
 
@@ -172,8 +182,8 @@ class DubSpeechModelWireTests(unittest.TestCase):
     def test_dub_speech_model_sent_and_omitted_in_all_clients(self):
         cases = (
             {},
-            {"speech_model": "mars-8.1-pro-beta"},
-            {"speech_model": "mars-8.1-flash-beta"},
+            {"speech_model": "mars-8.1-pro"},
+            {"speech_model": "mars-8.1-flash"},
             {"mode": "agentic", "prompt": "Keep it formal.", "speech_model": "mars-x-instruct"},
         )
         for asynchronous in (False, True):
@@ -240,7 +250,7 @@ class BasetenSpeechModelValidationTests(unittest.TestCase):
         cases = (
             {},
             {"speech_model": None},
-            {"speech_model": "mars-8.1-flash-beta"},
+            {"speech_model": "mars-8.1-flash"},
             {"speech_model": "mars-pro"},
             {"speech_model": "mars-flash"},
         )
@@ -255,12 +265,18 @@ class BasetenSpeechModelValidationTests(unittest.TestCase):
 
     def test_baseten_rejects_unsupported_models_with_accurate_message(self):
         for asynchronous in (False, True):
-            for unsupported in ("mars-instruct", "mars-omni"):
+            for unsupported in (
+                "mars-8.1-flash-beta",
+                "mars-8.1-flash-reader",
+                "mars-instruct",
+                "mars-omni",
+            ):
                 with self.subTest(asynchronous=asynchronous, unsupported=unsupported):
                     with self.assertRaises(ValueError) as ctx:
                         self._invoke_baseten(asynchronous, speech_model=unsupported)
                     msg = str(ctx.exception)
-                    self.assertIn("mars-8.1-flash-beta", msg)
+                    self.assertIn("mars-8.1-flash", msg)
+                    self.assertNotIn("-beta", msg)
                     self.assertIn("mars-pro", msg)
                     self.assertIn("mars-flash", msg)
 

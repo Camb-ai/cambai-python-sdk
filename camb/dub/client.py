@@ -111,7 +111,7 @@ class DubClient:
             Additional direction for agentic dubbing; ignored in standard mode.
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
-            Optional TTS speech model override (e.g. `mars-8.1-flash-beta`, `mars-8.1-pro-beta`,
+            Optional TTS speech model override (e.g. `mars-8.1-flash`, `mars-8.1-pro`,
             `mars-x-instruct`, `mars-pro`). Supported in both standard and agentic modes.
 
         request_options : typing.Optional[RequestOptions]
@@ -478,7 +478,7 @@ class AsyncDubClient:
             Additional direction for agentic dubbing; ignored in standard mode.
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
-            Optional TTS speech model override (e.g. `mars-8.1-flash-beta`, `mars-8.1-pro-beta`,
+            Optional TTS speech model override (e.g. `mars-8.1-flash`, `mars-8.1-pro`,
             `mars-x-instruct`, `mars-pro`). Supported in both standard and agentic modes.
 
         request_options : typing.Optional[RequestOptions]

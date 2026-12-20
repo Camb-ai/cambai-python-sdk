@@ -4,17 +4,16 @@ import typing
 
 CreateStreamTtsRequestPayloadSpeechModel = typing.Union[
     typing.Literal[
-        "mars-8.1-flash-beta",
-        "mars-8.1-pro-beta",
+        "mars-8.1-flash",
+        "mars-8.1-pro",
         "mars-x-instruct",
-        "mars-8.1-flash-reader",
         "mars-pro",
-        "mars-instruct",
         "mars-x.b-instruct",
         "mars-81-flash",
         "mars-81",
         "mars-omni",  # workspace-gated preview
-        "mars-flash",  # deprecated — use "mars-8.1-flash-beta"
+        "mars-instruct",  # deprecated — use "mars-x-instruct"
+        "mars-flash",  # deprecated — use "mars-8.1-flash"
     ],
     typing.Any,
 ]

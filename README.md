@@ -72,13 +72,12 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 
 | Model Name | Sample Rate | Locales | Description |
 | :--- | :--- | :--- | :--- |
-| **mars-8.1-flash-beta** | **48 kHz** | **314** | **Recommended low-latency Flash model (Beta).** Fastest MARS 8.1 model with improved pronunciation, prosody, and accent coverage; supports inline CMU English phonemes and non-verbal tags (`[laughter]`, `[sigh]`, etc.); `apply_enhancement` defaults `false`. Replaces `mars-flash` as the featured Flash model. |
-| **mars-8.1-pro-beta** | **48 kHz** | **314** | **Latest high-fidelity Pro model (Beta).** Best overall MARS 8.1 fidelity, expressiveness with high-pitch references, and widest accent coverage; supports inline CMU phonemes and non-verbal tags; `apply_enhancement` defaults `true`. |
-| **mars-x-instruct** | **24 kHz** | **145** | **Latest instruction-guided model (Beta).** Primary Studio instruct model supporting `user_instructions` for style, tone, and delivery control, plus `inference_options`. |
-| **mars-8.1-flash-reader** | **48 kHz** | **100** | **Streaming Flash reader model.** Designed for reading and long-form narration with word-level timestamps (ID3 tags in ADTS), spoken math, and markup; `apply_enhancement` defaults `false`. |
-| **mars-pro** | **48 kHz** | **33** | **Production GA model.** High-fidelity, balanced MARS 8 speech synthesis for long-form content and dubbing (API default when `speech_model` is omitted on `POST /apis/tts-stream`). |
-| **mars-instruct** | **22.05 kHz** | **145** | **Production GA instruct model.** Optimized for `user_instructions` and inline expressive delivery tags (`[angry]`, `<break time="500ms"/>`); supports Haryanvi (`bgc-in`) and Bhojpuri (`bho-in`). |
-| **mars-flash** *(Deprecated)* | **22.05 kHz** (up to 48 kHz) | **33** | **Deprecated — use `mars-8.1-flash-beta` instead.** Legacy low-latency MARS 8 model retained for backward compatibility. |
+| **`mars-8.1-flash`** | **48 kHz** | **314** | Recommended low-latency Flash model (fastest MARS 8.1; inline CMU phonemes & non-verbal tags). |
+| **`mars-8.1-pro`** | **48 kHz** | **314** | High-fidelity Pro model (best overall quality, expressiveness, and widest accent coverage; inline CMU phonemes & non-verbal tags). |
+| **`mars-x-instruct`** | **24 kHz** | **145** | Latest instruction-guided model supporting `user_instructions` for style, tone, and delivery control. |
+| **`mars-pro`** | **48 kHz** | **33** | Production GA MARS 8 model for long-form content and dubbing (API default when `speech_model` is omitted). |
+| **`mars-instruct`** *(Deprecated)* | **22.05 kHz** | **145** | Deprecated — use `mars-x-instruct` instead. Legacy MARS 8 instruct model retained for backward compatibility. |
+| **`mars-flash`** *(Deprecated)* | **22.05 kHz** (up to 48 kHz) | **33** | Deprecated — use `mars-8.1-flash` instead. Legacy low-latency MARS 8 model retained for backward compatibility. |
 
 #### TTS request options
 
@@ -86,11 +85,11 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 
 | Option | Description |
 | :--- | :--- |
-| `text` | Text to synthesize. Supports inline expressive tags on `mars-instruct` and inline CMU phonemes / non-verbal tags on `mars-8.1-*` models. |
+| `text` | Text to synthesize. Supports inline expressive tags on `mars-x-instruct` (and deprecated `mars-instruct`) and inline CMU phonemes / non-verbal tags on `mars-8.1-*` models. |
 | `language` | BCP-47 locale such as `en-us`. |
 | `voice_id` | Voice profile ID from `client.voice_cloning.list_voices()`. |
-| `speech_model` | Model to use, such as `mars-8.1-flash-beta` (recommended for low latency), `mars-8.1-pro-beta`, `mars-x-instruct`, `mars-8.1-flash-reader`, `mars-pro` (API default when omitted), or `mars-instruct` (`mars-flash` is deprecated). |
-| `user_instructions` | Adds style, tone, pronunciation, or delivery guidance for the request. Supported with `speech_model="mars-x-instruct"` and `speech_model="mars-instruct"`. |
+| `speech_model` | Model to use, such as `mars-8.1-flash` (recommended for low latency), `mars-8.1-pro`, `mars-x-instruct`, or `mars-pro` (API default when omitted). `mars-instruct` (use `mars-x-instruct`) and `mars-flash` (use `mars-8.1-flash`) are deprecated. |
+| `user_instructions` | Adds style, tone, pronunciation, or delivery guidance for the request. Supported with `speech_model="mars-x-instruct"` (and deprecated `mars-instruct`). |
 | `output_configuration` | Output settings such as audio format and sample rate. |
 | `voice_settings` | Voice behavior controls such as speaking rate, reference enhancement, or accent preservation. |
 | `inference_options` | Advanced generation controls supported across MARS 8, MARS 8.1, and MARS-X models. |
@@ -101,7 +100,7 @@ response = client.text_to_speech.tts(
     text="[warm, friendly] Great to meet you!",
     voice_id=147320,
     language="en-us",
-    speech_model="mars-instruct",  # or "mars-x-instruct" for instruction-guided delivery
+    speech_model="mars-x-instruct",
     user_instructions="Speak warmly and with enthusiasm.",
     output_configuration=StreamTtsOutputConfiguration(format="wav"),
 )
@@ -120,7 +119,7 @@ response = client.text_to_speech.tts(
     text="Hello from Camb AI! This is a test of our Text-to-Speech API.",
     voice_id=20303,  # Example voice ID, get from client.voice_cloning.list_voices()
     language="en-us",
-    speech_model="mars-8.1-flash-beta",  # options: mars-8.1-flash-beta, mars-8.1-pro-beta, mars-x-instruct, mars-8.1-flash-reader, mars-pro, mars-instruct, mars-flash (deprecated)
+    speech_model="mars-8.1-flash",  # options: mars-8.1-flash, mars-8.1-pro, mars-x-instruct, mars-pro
     output_configuration=StreamTtsOutputConfiguration(
         format="mp3"
     )
@@ -145,7 +144,7 @@ async def main():
     response = async_client.text_to_speech.tts(
         text="Hello, this is a test of the text to audio streaming capabilities.",
         language="en-us",
-        speech_model="mars-8.1-flash-beta",  # options: mars-8.1-flash-beta, mars-8.1-pro-beta, mars-x-instruct, mars-8.1-flash-reader, mars-pro, mars-instruct, mars-flash (deprecated)
+        speech_model="mars-8.1-flash",  # options: mars-8.1-flash, mars-8.1-pro, mars-x-instruct, mars-pro
         voice_id=147319,
         output_configuration=StreamTtsOutputConfiguration(
             format="mp3"
@@ -159,13 +158,13 @@ asyncio.run(main())
 
 #### c) Using MARS 8.1 Flash (Low Latency)
 
-For applications requiring fast, low-latency responses, use `mars-8.1-flash-beta` (48 kHz, 314 locales). Legacy `mars-flash` is deprecated in favor of `mars-8.1-flash-beta`.
+For applications requiring fast, low-latency responses, use `mars-8.1-flash` (48 kHz, 314 locales). Legacy `mars-flash` is deprecated in favor of `mars-8.1-flash`.
 
 ```python
 response = client.text_to_speech.tts(
     text="Hey! I can respond much faster.",
     language="en-us",
-    speech_model="mars-8.1-flash-beta",
+    speech_model="mars-8.1-flash",
     voice_id=20303,  # Replace with your voice ID
     output_configuration=StreamTtsOutputConfiguration(
         format="wav"
@@ -186,32 +185,7 @@ for voice in voices[:5]:  # Print first 5 as an example
 
 ### 2. End-to-End Dubbing
 
-Dub videos into different languages with voice cloning and translation capabilities. `transcription_mode` defaults to `fast`; pass `"slow"` when you want a more thorough transcription pass. You can also pass an optional `speech_model` (for example `"mars-8.1-pro-beta"` or `"mars-x-instruct"`) in both standard and agentic modes.
-
-```python
-import time
-from camb.types.language_enums import Languages
-
-result = client.dub.create_dub(
-    video_url="your_accessible_video_url",
-    source_language=Languages.EN_US,  # English (Or Check client.languages.get_source_languages())
-    target_languages=[Languages.HI_IN],  # list of Languages like [Languages.HI_IN, Languages.FR_FR] or if you want single language then can use target_language=Languages.HI_IN
-    transcription_mode="fast",  # fast (default) or slow for a more thorough transcription pass
-    # speech_model="mars-8.1-pro-beta",  # optional TTS model override
-)
-task_id = result.task_id
-print(f"Dub Task created with ID: {task_id}")
-while True:
-    status_response = client.dub.get_dubbing_status(task_id=task_id)
-    print(f"Current Status: {status_response.status}")
-    if status_response.status == "SUCCESS":
-        dubbed_run_info = client.dub.get_dubbed_run_info(status_response.run_id)
-        print(f"Dubbed Video URL: {dubbed_run_info.audio_url}")
-        print(f"Transcript: {dubbed_run_info.transcript}")
-        print(f"Video URL: {dubbed_run_info.video_url}")
-        break
-    time.sleep(5)
-```
+Dub videos into different languages with voice cloning and translation capabilities. `transcription_mode` defaults to `fast`; pass `"slow"` when you want a more thorough transcription pass. You can also pass an optional `speech_model` (for example `"mars-8.1-pro"` or `"mars-x-instruct"`) in both agentic and standard modes.
 
 #### Agentic dubbing
 
@@ -226,13 +200,13 @@ created = client.dub.create_dub(
     target_languages=[54],
     mode="agentic",
     prompt="Keep the tone formal. Preserve names.",
-    # speech_model="mars-8.1-pro-beta",  # optional TTS model override
+    # speech_model="mars-8.1-pro",  # optional TTS model override
 )
 ```
 
 Provide `target_language` or `target_languages`; the API returns HTTP 400 if both
 are missing in agentic mode. All other existing options keep their meaning.
-Omitting `mode` or passing `"standard"` keeps the existing pipeline. `prompt` is
+Omitting `mode` or passing `"standard"` keeps the standard pipeline. `prompt` is
 ignored in standard mode. Omitted `mode`, `prompt`, and `speech_model` are not sent.
 
 The response still contains `task_id`, with an `agent_` prefix for agentic work.
@@ -242,6 +216,33 @@ creation; fetch `client.dub.get_dubbed_run_info(status.run_id)` only on success.
 An error's `message` can be an object containing `side`, `detail` and `agent`
 status, rather than a string. See [agentic_dubbing.py](examples/agentic_dubbing.py)
 for the complete create, poll and result flow.
+
+#### Standard dubbing
+
+```python
+import time
+from camb.types.language_enums import Languages
+
+result = client.dub.create_dub(
+    video_url="your_accessible_video_url",
+    source_language=Languages.EN_US,  # English (Or Check client.languages.get_source_languages())
+    target_languages=[Languages.HI_IN],  # list of Languages like [Languages.HI_IN, Languages.FR_FR] or if you want single language then can use target_language=Languages.HI_IN
+    transcription_mode="fast",  # fast (default) or slow for a more thorough transcription pass
+    # speech_model="mars-8.1-pro",  # optional TTS model override
+)
+task_id = result.task_id
+print(f"Dub Task created with ID: {task_id}")
+while True:
+    status_response = client.dub.get_dubbing_status(task_id=task_id)
+    print(f"Current Status: {status_response.status}")
+    if status_response.status == "SUCCESS":
+        dubbed_run_info = client.dub.get_dubbed_run_info(status_response.run_id)
+        print(f"Dubbed Video URL: {dubbed_run_info.audio_url}")
+        print(f"Transcript: {dubbed_run_info.transcript}")
+        print(f"Video URL: {dubbed_run_info.video_url}")
+        break
+    time.sleep(5)
+```
 
 #### Use your own SRT transcript or translation
 
@@ -745,8 +746,8 @@ Please refer to [examples](examples/) for direct runnable examples and Official 
 Check out the `examples/` directory for complete, runnable examples:
 
 - `async_tts_call.py` - Async text-to-speech example
-- `perform_dubbing.py` - End-to-end video dubbing workflow
 - `agentic_dubbing.py` - Agentic video dubbing workflow (`mode="agentic"`)
+- `perform_dubbing.py` - End-to-end video dubbing workflow
 - `text_to_audio.py` - Sound generation example
 - `transcription.py` - Select fast/slow mode, audio cleaning, music handling, and automatic language detection
 - `transcription_formatting.py` - Async transcription with formatting options and TXT/SRT/VTT exports
@@ -764,7 +765,7 @@ Check out the `examples/` directory for complete, runnable examples:
 
 ### Baseten
 
-To deploy the model from Baseten, see https://app.baseten.co/deploy/mars8-flash and configure the client as below:
+To deploy the model from Baseten, see https://app.baseten.co/deploy/mars8-flash and configure the client as below. Baseten accepts `"mars-8.1-flash"`, `"mars-pro"`, or omitted (deprecated `"mars-flash"` remains accepted for backward compatibility):
 
 ```python
 import base64
@@ -778,11 +779,11 @@ client_baseten = CambAI(
     }
 )
 
-# Call TTS with Baseten (accepts "mars-8.1-flash-beta", "mars-pro", legacy "mars-flash", or omitted)
+# Call TTS with Baseten (accepts "mars-8.1-flash", "mars-pro", or omitted)
 client_baseten.text_to_speech.tts(
     text="Hello World and my dear friends",
     language="en-us",
-    speech_model="mars-8.1-flash-beta",
+    speech_model="mars-8.1-flash",
     request_options={
         "additional_body_parameters": {
             "reference_audio": base64.b64encode(open("audio.wav", "rb").read()).decode("utf-8"),  # also supports public/signed URLs

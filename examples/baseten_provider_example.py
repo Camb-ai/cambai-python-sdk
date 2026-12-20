@@ -13,7 +13,7 @@ def main():
     response = client.text_to_speech.tts(
         text="Hello World and my dear friends",
         language="en-us",
-        speech_model="mars-8.1-flash-beta",
+        speech_model="mars-8.1-flash",
         request_options={
             "additional_body_parameters": {
                 "reference_audio": base64.b64encode(open("audio.wav", "rb").read()).decode('utf-8'),

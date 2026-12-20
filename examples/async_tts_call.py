@@ -12,9 +12,9 @@ async def main():
     voice_id = voices[0]["id"]
     print(f">>> using voice id: {voice_id}")
     response = client.text_to_speech.tts(
-        text="Experience high quality, low latency text to speech generation using MARS 8.1 Flash Beta.",
+        text="Experience high quality, low latency text to speech generation using MARS 8.1 Flash.",
         language="en-us",
-        speech_model="mars-8.1-flash-beta",
+        speech_model="mars-8.1-flash",
         voice_id=voice_id,
         output_configuration=StreamTtsOutputConfiguration(
             format="wav"

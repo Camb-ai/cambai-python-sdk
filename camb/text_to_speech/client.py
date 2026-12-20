@@ -60,14 +60,14 @@ class TextToSpeechClient:
         voice_id : int
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
-            Speech synthesis model to use (e.g. `mars-8.1-flash-beta`, `mars-8.1-pro-beta`,
-            `mars-x-instruct`, `mars-8.1-flash-reader`, `mars-pro`, `mars-instruct`). Defaults
-            to `mars-pro` on the server when omitted. `mars-flash` is deprecated; use
-            `mars-8.1-flash-beta` instead.
+            Speech synthesis model to use (e.g. `mars-8.1-flash`, `mars-8.1-pro`,
+            `mars-x-instruct`, `mars-pro`). Defaults to `mars-pro` on the server when omitted.
+            `mars-instruct` is deprecated (use `mars-x-instruct` instead) and `mars-flash` is
+            deprecated (use `mars-8.1-flash` instead).
 
         user_instructions : typing.Optional[str]
             Style, tone, pronunciation, or delivery instructions. Supported by
-            `mars-x-instruct` and `mars-instruct` (plus `mars-x.b-instruct` and
+            `mars-x-instruct` (and deprecated `mars-instruct`, plus `mars-x.b-instruct` and
             workspace-gated `mars-omni`).
 
         enhance_named_entities_pronunciation : typing.Optional[bool]
@@ -403,14 +403,14 @@ class AsyncTextToSpeechClient:
         voice_id : int
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
-            Speech synthesis model to use (e.g. `mars-8.1-flash-beta`, `mars-8.1-pro-beta`,
-            `mars-x-instruct`, `mars-8.1-flash-reader`, `mars-pro`, `mars-instruct`). Defaults
-            to `mars-pro` on the server when omitted. `mars-flash` is deprecated; use
-            `mars-8.1-flash-beta` instead.
+            Speech synthesis model to use (e.g. `mars-8.1-flash`, `mars-8.1-pro`,
+            `mars-x-instruct`, `mars-pro`). Defaults to `mars-pro` on the server when omitted.
+            `mars-instruct` is deprecated (use `mars-x-instruct` instead) and `mars-flash` is
+            deprecated (use `mars-8.1-flash` instead).
 
         user_instructions : typing.Optional[str]
             Style, tone, pronunciation, or delivery instructions. Supported by
-            `mars-x-instruct` and `mars-instruct` (plus `mars-x.b-instruct` and
+            `mars-x-instruct` (and deprecated `mars-instruct`, plus `mars-x.b-instruct` and
             workspace-gated `mars-omni`).
 
         enhance_named_entities_pronunciation : typing.Optional[bool]
