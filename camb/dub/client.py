@@ -4,6 +4,9 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..text_to_speech.types.create_stream_tts_request_payload_speech_model import (
+    CreateStreamTtsRequestPayloadSpeechModel,
+)
 from ..types.language_input import LanguageInput
 from ..types.dub_srt_input import DubSRTInput
 from ..types.dub_target_srt_input import DubTargetSRTInput
@@ -62,6 +65,7 @@ class DubClient:
         target_transcripts: typing.Optional[typing.Sequence[typing.Union[DubTargetSRTInput, typing.Dict[str, typing.Any]]]] = OMIT,
         mode: typing.Optional[typing.Literal["standard", "agentic"]] = OMIT,
         prompt: typing.Optional[str] = OMIT,
+        speech_model: typing.Optional[CreateStreamTtsRequestPayloadSpeechModel] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> OrchestratorPipelineCallResult:
         """
@@ -106,6 +110,12 @@ class DubClient:
         prompt : typing.Optional[str]
             Additional direction for agentic dubbing; ignored in standard mode.
 
+        speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
+            Optional TTS speech model override (e.g. `mars-x-instruct` recommended for most
+            expressive outputs, `mars-8.1-flash`, or `mars-8.1-pro`). Supported in both
+            standard and agentic modes. `mars-pro` (use `mars-8.1-pro`), `mars-instruct`
+            (use `mars-x-instruct`), and `mars-flash` (use `mars-8.1-flash`) are deprecated.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -144,6 +154,7 @@ class DubClient:
             target_transcripts=target_transcripts,
             mode=mode,
             prompt=prompt,
+            speech_model=speech_model,
             request_options=request_options,
         )
         return _response.data
@@ -423,6 +434,7 @@ class AsyncDubClient:
         target_transcripts: typing.Optional[typing.Sequence[typing.Union[DubTargetSRTInput, typing.Dict[str, typing.Any]]]] = OMIT,
         mode: typing.Optional[typing.Literal["standard", "agentic"]] = OMIT,
         prompt: typing.Optional[str] = OMIT,
+        speech_model: typing.Optional[CreateStreamTtsRequestPayloadSpeechModel] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> OrchestratorPipelineCallResult:
         """
@@ -466,6 +478,12 @@ class AsyncDubClient:
 
         prompt : typing.Optional[str]
             Additional direction for agentic dubbing; ignored in standard mode.
+
+        speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
+            Optional TTS speech model override (e.g. `mars-x-instruct` recommended for most
+            expressive outputs, `mars-8.1-flash`, or `mars-8.1-pro`). Supported in both
+            standard and agentic modes. `mars-pro` (use `mars-8.1-pro`), `mars-instruct`
+            (use `mars-x-instruct`), and `mars-flash` (use `mars-8.1-flash`) are deprecated.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -513,6 +531,7 @@ class AsyncDubClient:
             target_transcripts=target_transcripts,
             mode=mode,
             prompt=prompt,
+            speech_model=speech_model,
             request_options=request_options,
         )
         return _response.data
