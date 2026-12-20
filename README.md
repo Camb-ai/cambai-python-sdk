@@ -61,40 +61,6 @@ async_client = AsyncCambAI(api_key="YOUR_CAMB_API_KEY")
 ```
 
 
-### Client with Specific MARS Pro Provider (e.g. Vertex, Baseten) 
-#### Baseten
-To deploy the model go to models from baseten example: https://app.baseten.co/deploy/mars8-flash and deploy then perform setup like below
-```python
-client_baseten = CambAI(
-    tts_provider="baseten",
-    provider_params={
-        "api_key": "YOUR_BASETEN_API_KEY",
-        "mars_url": "YOUR_BASETEN_URL"
-    }
-)
-
-# Call TTS with Baseten
-client_baseten.text_to_speech.tts(
-    text="Hello World and my dear friends",
-    language="en-us",
-    speech_model="mars-flash",
-    request_options={
-        "additional_body_parameters": {
-            "reference_audio": base64.b64encode(open("audio.wav", "rb").read()).decode('utf-8'),  # also support public/signed urls
-            "reference_language": "en-us"  # required
-        },
-        "timeout_in_seconds": 300
-    }
-)
-```
-
-#### Vertex Support (In Progress)
-```python
-client_with_provider = CambAI(
-    tts_provider="vertex",
-    provider_params={"project_id": "my-project", "location": "us-central1"}
-)
-```
 
 ## 🚀 Getting Started: Examples
 NOTE: For more examples and full ready to run files refer to the `examples/` directory.
@@ -789,4 +755,41 @@ print(share.share_url)
 
 for run in client.personalize.list_runs(limit=20).runs:
     print(run.run_id, run.status, run.progress_pct, run.title)
+```
+
+
+
+### Client with Specific MARS Pro Provider (e.g. Vertex, Baseten) 
+#### Baseten
+To deploy the model go to models from baseten example: https://app.baseten.co/deploy/mars8-flash and deploy then perform setup like below
+```python
+client_baseten = CambAI(
+    tts_provider="baseten",
+    provider_params={
+        "api_key": "YOUR_BASETEN_API_KEY",
+        "mars_url": "YOUR_BASETEN_URL"
+    }
+)
+
+# Call TTS with Baseten
+client_baseten.text_to_speech.tts(
+    text="Hello World and my dear friends",
+    language="en-us",
+    speech_model="mars-flash",
+    request_options={
+        "additional_body_parameters": {
+            "reference_audio": base64.b64encode(open("audio.wav", "rb").read()).decode('utf-8'),  # also support public/signed urls
+            "reference_language": "en-us"  # required
+        },
+        "timeout_in_seconds": 300
+    }
+)
+```
+
+#### Vertex Support (In Progress)
+```python
+client_with_provider = CambAI(
+    tts_provider="vertex",
+    provider_params={"project_id": "my-project", "location": "us-central1"}
+)
 ```
