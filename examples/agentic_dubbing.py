@@ -5,9 +5,9 @@ from camb.client import CambAI
 
 client = CambAI(api_key=os.environ["CAMB_API_KEY"])
 created = client.dub.create_dub(
-    video_url="https://example.com/video.mp4",  # Replace with an accessible video URL.
-    source_language=1,
-    target_languages=[54],
+    video_url="https://example.mp4",  # Replace with an accessible video URL.
+    source_language="en-us",
+    target_languages=["es-es"],
     mode="agentic",
     prompt="Keep the tone formal. Preserve names.",
 )
