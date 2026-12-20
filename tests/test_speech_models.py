@@ -13,14 +13,14 @@ from camb.text_to_speech import (
 
 
 EXPECTED_SPEECH_MODELS = (
+    "mars-x-instruct",
     "mars-8.1-flash",
     "mars-8.1-pro",
-    "mars-x-instruct",
-    "mars-pro",
     "mars-x.b-instruct",
     "mars-81-flash",
     "mars-81",
     "mars-omni",
+    "mars-pro",
     "mars-instruct",
     "mars-flash",
 )
@@ -59,8 +59,9 @@ class SpeechModelTypeTests(unittest.TestCase):
         self.assertIs(CreateStreamTtsRequestPayloadSpeechModel, TtsSpeechModel)
         literals = _extract_literal_values(CreateStreamTtsRequestPayloadSpeechModel)
         self.assertEqual(literals, EXPECTED_SPEECH_MODELS)
-        self.assertEqual(literals[0], "mars-8.1-flash")
-        self.assertEqual(literals[-2:], ("mars-instruct", "mars-flash"))
+        self.assertEqual(literals[0], "mars-x-instruct")
+        self.assertEqual(literals[:3], ("mars-x-instruct", "mars-8.1-flash", "mars-8.1-pro"))
+        self.assertEqual(literals[-3:], ("mars-pro", "mars-instruct", "mars-flash"))
         for removed in REMOVED_MODELS:
             self.assertNotIn(removed, literals)
         for literal in literals:

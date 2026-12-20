@@ -60,10 +60,11 @@ class TextToSpeechClient:
         voice_id : int
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
-            Speech synthesis model to use (e.g. `mars-8.1-flash`, `mars-8.1-pro`,
-            `mars-x-instruct`, `mars-pro`). Defaults to `mars-pro` on the server when omitted.
-            `mars-instruct` is deprecated (use `mars-x-instruct` instead) and `mars-flash` is
-            deprecated (use `mars-8.1-flash` instead).
+            Speech synthesis model to use: `mars-x-instruct` (recommended for most expressive
+            outputs), `mars-8.1-flash` (recommended for low latency), or `mars-8.1-pro`.
+            `mars-pro` (use `mars-8.1-pro` instead; still the server default when omitted),
+            `mars-instruct` (use `mars-x-instruct` instead), and `mars-flash` (use
+            `mars-8.1-flash` instead) are deprecated.
 
         user_instructions : typing.Optional[str]
             Style, tone, pronunciation, or delivery instructions. Supported by
@@ -403,10 +404,11 @@ class AsyncTextToSpeechClient:
         voice_id : int
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
-            Speech synthesis model to use (e.g. `mars-8.1-flash`, `mars-8.1-pro`,
-            `mars-x-instruct`, `mars-pro`). Defaults to `mars-pro` on the server when omitted.
-            `mars-instruct` is deprecated (use `mars-x-instruct` instead) and `mars-flash` is
-            deprecated (use `mars-8.1-flash` instead).
+            Speech synthesis model to use: `mars-x-instruct` (recommended for most expressive
+            outputs), `mars-8.1-flash` (recommended for low latency), or `mars-8.1-pro`.
+            `mars-pro` (use `mars-8.1-pro` instead; still the server default when omitted),
+            `mars-instruct` (use `mars-x-instruct` instead), and `mars-flash` (use
+            `mars-8.1-flash` instead) are deprecated.
 
         user_instructions : typing.Optional[str]
             Style, tone, pronunciation, or delivery instructions. Supported by

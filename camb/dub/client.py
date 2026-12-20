@@ -111,8 +111,10 @@ class DubClient:
             Additional direction for agentic dubbing; ignored in standard mode.
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
-            Optional TTS speech model override (e.g. `mars-8.1-flash`, `mars-8.1-pro`,
-            `mars-x-instruct`, `mars-pro`). Supported in both standard and agentic modes.
+            Optional TTS speech model override (e.g. `mars-x-instruct` recommended for most
+            expressive outputs, `mars-8.1-flash`, or `mars-8.1-pro`). Supported in both
+            standard and agentic modes. `mars-pro` (use `mars-8.1-pro`), `mars-instruct`
+            (use `mars-x-instruct`), and `mars-flash` (use `mars-8.1-flash`) are deprecated.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -478,8 +480,10 @@ class AsyncDubClient:
             Additional direction for agentic dubbing; ignored in standard mode.
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
-            Optional TTS speech model override (e.g. `mars-8.1-flash`, `mars-8.1-pro`,
-            `mars-x-instruct`, `mars-pro`). Supported in both standard and agentic modes.
+            Optional TTS speech model override (e.g. `mars-x-instruct` recommended for most
+            expressive outputs, `mars-8.1-flash`, or `mars-8.1-pro`). Supported in both
+            standard and agentic modes. `mars-pro` (use `mars-8.1-pro`), `mars-instruct`
+            (use `mars-x-instruct`), and `mars-flash` (use `mars-8.1-flash`) are deprecated.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.

@@ -16,7 +16,7 @@ The official Python SDK for interacting with Camb AI's powerful voice and audio 
 
 ## ✨ Features
 
-- **Expressive Text-to-Speech**: Convert text into natural-sounding speech across 300+ locales using MARS 8.1, MARS-X, and MARS 8 models.
+- **Expressive Text-to-Speech**: Convert text into natural-sounding speech across 300+ locales using MARS-X, MARS 8.1, and legacy MARS 8 models.
 - **End-to-End & Agentic Dubbing**: Dub videos into multiple languages with voice cloning, custom SRT scripts, and prompt-guided Agentic Dubbing (`mode="agentic"`).
 - **Generative Voices**: Create entirely new, unique voices from text prompts and descriptions.
 - **Soundscapes from Text**: Generate ambient audio and sound effects from textual descriptions.
@@ -72,10 +72,10 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 
 | Model Name | Sample Rate | Locales | Description |
 | :--- | :--- | :--- | :--- |
+| **`mars-x-instruct`** | **24 kHz** | **145** | **(Recommended for most expressive outputs)** Latest instruction-guided model supporting `user_instructions` and inline expressive tags for style, tone, and delivery control. |
 | **`mars-8.1-flash`** | **48 kHz** | **314** | Recommended low-latency Flash model (fastest MARS 8.1; inline CMU phonemes & non-verbal tags). |
-| **`mars-8.1-pro`** | **48 kHz** | **314** | High-fidelity Pro model (best overall quality, expressiveness, and widest accent coverage; inline CMU phonemes & non-verbal tags). |
-| **`mars-x-instruct`** | **24 kHz** | **145** | Latest instruction-guided model supporting `user_instructions` for style, tone, and delivery control. |
-| **`mars-pro`** | **48 kHz** | **33** | Production GA MARS 8 model for long-form content and dubbing (API default when `speech_model` is omitted). |
+| **`mars-8.1-pro`** | **48 kHz** | **314** | High-fidelity Pro model with widest language and accent coverage (inline CMU phonemes & non-verbal tags). |
+| **`mars-pro`** *(Deprecated)* | **48 kHz** | **33** | Deprecated — use `mars-8.1-pro` instead. Legacy MARS 8 model retained for backward compatibility (still the server default when `speech_model` is omitted). |
 | **`mars-instruct`** *(Deprecated)* | **22.05 kHz** | **145** | Deprecated — use `mars-x-instruct` instead. Legacy MARS 8 instruct model retained for backward compatibility. |
 | **`mars-flash`** *(Deprecated)* | **22.05 kHz** (up to 48 kHz) | **33** | Deprecated — use `mars-8.1-flash` instead. Legacy low-latency MARS 8 model retained for backward compatibility. |
 
@@ -88,7 +88,7 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 | `text` | Text to synthesize. Supports inline expressive tags on `mars-x-instruct` (and deprecated `mars-instruct`) and inline CMU phonemes / non-verbal tags on `mars-8.1-*` models. |
 | `language` | BCP-47 locale such as `en-us`. |
 | `voice_id` | Voice profile ID from `client.voice_cloning.list_voices()`. |
-| `speech_model` | Model to use, such as `mars-8.1-flash` (recommended for low latency), `mars-8.1-pro`, `mars-x-instruct`, or `mars-pro` (API default when omitted). `mars-instruct` (use `mars-x-instruct`) and `mars-flash` (use `mars-8.1-flash`) are deprecated. |
+| `speech_model` | Model to use: `mars-x-instruct` (recommended for most expressive outputs), `mars-8.1-flash` (recommended for low latency), or `mars-8.1-pro`. `mars-pro` (use `mars-8.1-pro`; still the server default when omitted), `mars-instruct` (use `mars-x-instruct`), and `mars-flash` (use `mars-8.1-flash`) are deprecated. |
 | `user_instructions` | Adds style, tone, pronunciation, or delivery guidance for the request. Supported with `speech_model="mars-x-instruct"` (and deprecated `mars-instruct`). |
 | `output_configuration` | Output settings such as audio format and sample rate. |
 | `voice_settings` | Voice behavior controls such as speaking rate, reference enhancement, or accent preservation. |
@@ -119,7 +119,7 @@ response = client.text_to_speech.tts(
     text="Hello from Camb AI! This is a test of our Text-to-Speech API.",
     voice_id=20303,  # Example voice ID, get from client.voice_cloning.list_voices()
     language="en-us",
-    speech_model="mars-8.1-flash",  # options: mars-8.1-flash, mars-8.1-pro, mars-x-instruct, mars-pro
+    speech_model="mars-8.1-flash",  # options: mars-x-instruct, mars-8.1-flash, mars-8.1-pro
     output_configuration=StreamTtsOutputConfiguration(
         format="mp3"
     )
@@ -144,7 +144,7 @@ async def main():
     response = async_client.text_to_speech.tts(
         text="Hello, this is a test of the text to audio streaming capabilities.",
         language="en-us",
-        speech_model="mars-8.1-flash",  # options: mars-8.1-flash, mars-8.1-pro, mars-x-instruct, mars-pro
+        speech_model="mars-8.1-flash",  # options: mars-x-instruct, mars-8.1-flash, mars-8.1-pro
         voice_id=147319,
         output_configuration=StreamTtsOutputConfiguration(
             format="mp3"
@@ -185,7 +185,7 @@ for voice in voices[:5]:  # Print first 5 as an example
 
 ### 2. End-to-End Dubbing
 
-Dub videos into different languages with voice cloning and translation capabilities. `transcription_mode` defaults to `fast`; pass `"slow"` when you want a more thorough transcription pass. You can also pass an optional `speech_model` (for example `"mars-8.1-pro"` or `"mars-x-instruct"`) in both agentic and standard modes.
+Dub videos into different languages with voice cloning and translation capabilities. `transcription_mode` defaults to `fast`; pass `"slow"` when you want a more thorough transcription pass. You can also pass an optional `speech_model` (for example `"mars-x-instruct"`, `"mars-8.1-flash"`, or `"mars-8.1-pro"`) in both agentic and standard modes.
 
 #### Agentic dubbing
 
@@ -336,150 +336,7 @@ if task_id:
         time.sleep(2)
 ```
 
-### 5. Transcription and Subtitles
-
-Create transcription and subtitle jobs with formatting controls. You can pass
-`SubtitleFormattingOptions` or a plain dict.
-
-```python
-from camb.types.language_enums import Languages
-from camb.types.subtitle_formatting_options import SubtitleFormattingOptions
-
-transcription = client.transcription.create_transcription(
-    language=Languages.EN_US,
-    media_url="https://example.com/video.mp4",
-    formatting_options=SubtitleFormattingOptions(
-        max_segment_duration_in_seconds=6,
-        max_characters_in_segment=42,
-    ),
-)
-print(f"Transcription task: {transcription.task_id}")
-
-transcription_with_dict = client.transcription.create_transcription(
-    language=Languages.EN_US,
-    media_url="https://example.com/video.mp4",
-    formatting_options={"max_reading_speed_in_cps": 18},
-)
-```
-
-Generate subtitles for one or more target languages, then poll, fetch, or export
-the result. Subtitle create requires a media URL (local file upload is not supported).
-
-```python
-import time
-
-from camb.types.language_enums import Languages
-from camb.types.subtitle_formatting_options import SubtitleFormattingOptions
-
-subtitle = client.subtitles.create_subtitle(
-    source_language=Languages.EN_US,
-    target_languages=[Languages.ES_ES, Languages.FR_FR],
-    media_url="https://example.com/video.mp4",
-    formatting_options=SubtitleFormattingOptions(
-        min_segment_duration_in_seconds=1,
-        max_characters_in_segment=42,
-    ),
-)
-
-while True:
-    status = client.subtitles.get_subtitle_task_status(task_id=subtitle.task_id)
-    if status.status == "SUCCESS":
-        break
-    time.sleep(5)
-
-result = client.subtitles.get_subtitle_result(status.run_id)
-spanish_result = client.subtitles.get_subtitle_result_for_language(
-    status.run_id,
-    Languages.ES_ES,
-)
-
-srt_file = client.subtitles.get_subtitle_result_for_language(
-    status.run_id,
-    Languages.ES_ES,
-    format_type="srt",
-    data_type="file",
-)
-```
-
-#### Transcription audio cleaning and automatic language detection
-
-Transcription accepts `run_audio_cleaning` (default true). Set it to false for clean speech to skip source separation; media preparation still runs, including when requesting subtitle formatting. Pass `language="auto"` to use automatic language detection. Dubbing, subtitles, translation, translated TTS, and project-setup language inputs also accept locale strings and `"auto"`; use a concrete target language when requesting translation. Numeric language IDs remain supported.
-
-#### Choosing transcription mode and audio options
-
-```python
-from camb.client import CambAI
-
-client = CambAI()  # Set CAMB_API_KEY in your environment.
-job = client.transcription.create_transcription(
-    media_url="https://example.com/meeting.mp3",
-    language="auto",               # Or a locale such as "en-us".
-    transcription_mode="fast",     # Change to "slow" for the slower accuracy-oriented mode.
-    run_audio_cleaning=True,        # False skips source separation for clean speech.
-    include_music_in_fg=True,       # Only applies when audio cleaning is enabled.
-    formatting_options={           # Optional subtitle segmentation rules.
-        "max_segment_duration_in_seconds": 6,
-        "max_characters_in_segment": 42,
-    },
-)
-print(job.task_id)
-```
-
-`fast` is the default. `slow` takes longer and may improve accuracy. Both modes
-include diarization. Disabling cleaning still extracts/decodes the media; it does
-not disable diarization. For clean speech, set `run_audio_cleaning=False`.
-
-Edit the URL and options directly in [transcription.py](examples/transcription.py),
-then run it to submit, poll, and print the result:
-
-```bash
-export CAMB_API_KEY="YOUR_API_KEY"
-python examples/transcription.py
-```
-
-The script defaults to fast mode with audio cleaning and music inclusion disabled.
-Add `transcription_mode="slow"` to choose slow mode. Each run creates one job.
-
-#### Transcription API parity
-
-The transcription client covers all four routes: `POST /apis/transcribe`,
-`GET /apis/transcribe/{task_id}`, `GET /apis/transcription-result/{run_id}`,
-and `POST /apis/transcription-results`.
-
-| Create input | Behavior |
-| --- | --- |
-| `language` | Required numeric ID, locale string, or `"auto"` |
-| `media_file`, `media_url` | Upload or media URL; supply at least one media source |
-| `file`, `audio_url` | Deprecated upload/URL aliases retained for compatibility |
-| `project_name`, `project_description`, `folder_id` | Optional project metadata |
-| `transcription_mode` | `"fast"` by default; also accepts `"slow"` |
-| `run_audio_cleaning` | Defaults to true; false skips source separation |
-| `include_music_in_fg` | Defaults to true; keeps music in foreground during separation; no effect when cleaning is false |
-| `formatting_options` | Optional options object or JSON string, serialized as a multipart field |
-
-Formatting supports all five API fields: `max_segment_duration_in_seconds`,
-`min_segment_duration_in_seconds`, `max_characters_in_segment`,
-`max_reading_speed_in_cps`, and `min_gap_between_segments_in_frames`.
-Omitted rules use backend defaults; Python also accepts `SubtitleFormattingOptions`.
-
-A single result requires a run ID. Omit both `format_type` and `data_type` for
-structured segments (`start`, `end`, `text`, `speaker`). Request `srt`, `vtt`, or
-`txt` with `file` or `raw_data` for an exported transcript. If only one export
-option is specified, the other defaults to `txt` or `file`, respectively.
-Bulk results send `run_ids` in JSON and return a mapping of run IDs to structured
-transcripts.
-
-Historical query arguments `run_id` on create/status/bulk and
-`word_level_timestamps` on result retrieval are deprecated compatibility no-ops:
-they remain callable but are not sent because the API does not support them.
-This does not affect the required run ID in the single-result path.
-
-Parity was audited against the client-microservice transcription router and its
-companion audio-cleaning PR (#4092). Wire tests cover normal/raw responses,
-all inputs, defaults and explicit false values, upload aliases,
-formatting serialization, status, structured/export results, and bulk requests.
-
-### 6. Live Transcription (Streaming WebSocket)
+### 5. Live Transcription (Streaming WebSocket)
 
 Stream audio over a single WebSocket and receive cumulative interim
 transcripts, word-level timing, and typed events. The session exposes a
@@ -527,7 +384,7 @@ For the full event catalog (`Ready`, `Results`, `Final`, `Error`,
 [Live Transcription tutorial](https://docs.camb.ai/tutorials/live-transcription-with-sdk)
 and [SDK guide](https://docs.camb.ai/sdk-guides/live-transcription).
 
-### 7. Realtime Speech-to-Speech Translation (Streaming WebSocket)
+### 6. Realtime Speech-to-Speech Translation (Streaming WebSocket)
 
 Speak (or stream a file) in one language and receive the translation as live
 text and synthesized speech over a single WebSocket. Audio is PCM16 mono at
@@ -644,7 +501,7 @@ list and configuration, see the
 [Realtime Speech Translation tutorial](https://docs.camb.ai/tutorials/realtime-translation-with-sdk)
 and the [WebSocket API reference](https://docs.camb.ai/api-reference/websockets/realtime).
 
-### 8. Image Translation
+### 7. Image Translation
 
 Localize images and PDFs into any language, then fine-tune individual text regions.
 
@@ -696,7 +553,7 @@ exported = client.image_translation.export_image_translation(
 
 See [`examples/image_translation.py`](examples/image_translation.py) for a complete example.
 
-### 9. Video Personalization
+### 8. Video Personalization
 
 Re-tell a video for a specific audience: the same facts, speakers and timing, phrased for the people you name in the prompt.
 
@@ -734,9 +591,9 @@ The Camb AI SDK offers a wide range of capabilities beyond these examples, inclu
 - Translations
 - Translated TTS
 - Audio Dubbing
-- Transcription (async file/URL jobs) and subtitles (media URL jobs) with TXT/SRT/VTT exports (see Example 5 above)
-- Live Transcription (streaming WebSocket — see Example 6 above)
-- Realtime Speech-to-Speech Translation (streaming WebSocket — see Example 7 above)
+- [Transcription](https://docs.camb.ai/tutorials/transcription-with-sdk) (async file/URL jobs) and [Subtitles](https://docs.camb.ai/tutorials/subtitles-with-sdk) (media URL jobs) with TXT/SRT/VTT exports
+- Live Transcription (streaming WebSocket — see Example 5 above)
+- Realtime Speech-to-Speech Translation (streaming WebSocket — see Example 6 above)
 - And more!
 
 Please refer to [examples](examples/) for direct runnable examples and Official Camb AI API Documentation for a comprehensive list of features and advanced usage patterns.
@@ -765,7 +622,7 @@ Check out the `examples/` directory for complete, runnable examples:
 
 ### Baseten
 
-To deploy the model from Baseten, see https://app.baseten.co/deploy/mars8-flash and configure the client as below. Baseten accepts `"mars-8.1-flash"`, `"mars-pro"`, or omitted (deprecated `"mars-flash"` remains accepted for backward compatibility):
+To deploy the model from Baseten, see https://app.baseten.co/deploy/mars8-flash and configure the client as below. Baseten accepts `"mars-8.1-flash"` or omitted (deprecated `"mars-pro"` and `"mars-flash"` remain accepted for backward compatibility):
 
 ```python
 import base64
@@ -779,7 +636,7 @@ client_baseten = CambAI(
     }
 )
 
-# Call TTS with Baseten (accepts "mars-8.1-flash", "mars-pro", or omitted)
+# Call TTS with Baseten (accepts "mars-8.1-flash" or omitted)
 client_baseten.text_to_speech.tts(
     text="Hello World and my dear friends",
     language="en-us",
