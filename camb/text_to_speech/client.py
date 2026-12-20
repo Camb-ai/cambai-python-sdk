@@ -60,8 +60,15 @@ class TextToSpeechClient:
         voice_id : int
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
+            Speech synthesis model to use (e.g. `mars-8.1-flash-beta`, `mars-8.1-pro-beta`,
+            `mars-x-instruct`, `mars-8.1-flash-reader`, `mars-pro`, `mars-instruct`). Defaults
+            to `mars-pro` on the server when omitted. `mars-flash` is deprecated; use
+            `mars-8.1-flash-beta` instead.
 
         user_instructions : typing.Optional[str]
+            Style, tone, pronunciation, or delivery instructions. Supported by
+            `mars-x-instruct` and `mars-instruct` (plus `mars-x.b-instruct` and
+            workspace-gated `mars-omni`).
 
         enhance_named_entities_pronunciation : typing.Optional[bool]
 
@@ -70,6 +77,8 @@ class TextToSpeechClient:
         voice_settings : typing.Optional[StreamTtsVoiceSettings]
 
         inference_options : typing.Optional[StreamTtsInferenceOptions]
+            Advanced generation controls supported across MARS 8, MARS 8.1, and MARS-X
+            models (not supported by `mars-omni`).
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration. You can pass in configuration such as `chunk_size`, and more to customize the request and response.
@@ -394,8 +403,15 @@ class AsyncTextToSpeechClient:
         voice_id : int
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
+            Speech synthesis model to use (e.g. `mars-8.1-flash-beta`, `mars-8.1-pro-beta`,
+            `mars-x-instruct`, `mars-8.1-flash-reader`, `mars-pro`, `mars-instruct`). Defaults
+            to `mars-pro` on the server when omitted. `mars-flash` is deprecated; use
+            `mars-8.1-flash-beta` instead.
 
         user_instructions : typing.Optional[str]
+            Style, tone, pronunciation, or delivery instructions. Supported by
+            `mars-x-instruct` and `mars-instruct` (plus `mars-x.b-instruct` and
+            workspace-gated `mars-omni`).
 
         enhance_named_entities_pronunciation : typing.Optional[bool]
 
@@ -404,6 +420,8 @@ class AsyncTextToSpeechClient:
         voice_settings : typing.Optional[StreamTtsVoiceSettings]
 
         inference_options : typing.Optional[StreamTtsInferenceOptions]
+            Advanced generation controls supported across MARS 8, MARS 8.1, and MARS-X
+            models (not supported by `mars-omni`).
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration. You can pass in configuration such as `chunk_size`, and more to customize the request and response.

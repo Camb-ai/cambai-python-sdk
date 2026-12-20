@@ -29,6 +29,8 @@ from .types.get_tts_run_info_tts_result_run_id_get_response import GetTtsRunInfo
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
 
+_BASETEN_SUPPORTED_SPEECH_MODELS = frozenset({"mars-8.1-flash-beta", "mars-pro", "mars-flash"})
+
 
 class RawTextToSpeechClient:
     def __init__(self, *, client_wrapper: SyncClientWrapper):
@@ -59,8 +61,15 @@ class RawTextToSpeechClient:
         voice_id : int
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
+            Speech synthesis model to use (e.g. `mars-8.1-flash-beta`, `mars-8.1-pro-beta`,
+            `mars-x-instruct`, `mars-8.1-flash-reader`, `mars-pro`, `mars-instruct`). Defaults
+            to `mars-pro` on the server when omitted. `mars-flash` is deprecated; use
+            `mars-8.1-flash-beta` instead.
 
         user_instructions : typing.Optional[str]
+            Style, tone, pronunciation, or delivery instructions. Supported by
+            `mars-x-instruct` and `mars-instruct` (plus `mars-x.b-instruct` and
+            workspace-gated `mars-omni`).
 
         enhance_named_entities_pronunciation : typing.Optional[bool]
 
@@ -69,6 +78,8 @@ class RawTextToSpeechClient:
         voice_settings : typing.Optional[StreamTtsVoiceSettings]
 
         inference_options : typing.Optional[StreamTtsInferenceOptions]
+            Advanced generation controls supported across MARS 8, MARS 8.1, and MARS-X
+            models (not supported by `mars-omni`).
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration. You can pass in configuration such as `chunk_size`, and more to customize the request and response.
@@ -82,7 +93,7 @@ class RawTextToSpeechClient:
              raise ValueError("voice_id is required when using the default Camb.ai provider.")
 
         if self._client_wrapper.tts_provider == "baseten":
-            if speech_model == "mars-flash":
+            if speech_model is OMIT or speech_model is None or speech_model in _BASETEN_SUPPORTED_SPEECH_MODELS:
                 with baseten_tts(
                     self._client_wrapper,
                     text=text,
@@ -99,7 +110,10 @@ class RawTextToSpeechClient:
                     yield r
                 return
             else:
-                raise ValueError(f"{self._client_wrapper.tts_provider} provider can only be used with 'mars-pro' speech model.")
+                raise ValueError(
+                    f"{self._client_wrapper.tts_provider} provider only supports "
+                    "'mars-8.1-flash-beta', 'mars-pro', or 'mars-flash' speech models (or omitted)."
+                )
 
         with self._client_wrapper.httpx_client.stream(
             "tts-stream",
@@ -541,8 +555,15 @@ class AsyncRawTextToSpeechClient:
         voice_id : int
 
         speech_model : typing.Optional[CreateStreamTtsRequestPayloadSpeechModel]
+            Speech synthesis model to use (e.g. `mars-8.1-flash-beta`, `mars-8.1-pro-beta`,
+            `mars-x-instruct`, `mars-8.1-flash-reader`, `mars-pro`, `mars-instruct`). Defaults
+            to `mars-pro` on the server when omitted. `mars-flash` is deprecated; use
+            `mars-8.1-flash-beta` instead.
 
         user_instructions : typing.Optional[str]
+            Style, tone, pronunciation, or delivery instructions. Supported by
+            `mars-x-instruct` and `mars-instruct` (plus `mars-x.b-instruct` and
+            workspace-gated `mars-omni`).
 
         enhance_named_entities_pronunciation : typing.Optional[bool]
 
@@ -551,6 +572,8 @@ class AsyncRawTextToSpeechClient:
         voice_settings : typing.Optional[StreamTtsVoiceSettings]
 
         inference_options : typing.Optional[StreamTtsInferenceOptions]
+            Advanced generation controls supported across MARS 8, MARS 8.1, and MARS-X
+            models (not supported by `mars-omni`).
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration. You can pass in configuration such as `chunk_size`, and more to customize the request and response.
@@ -564,7 +587,7 @@ class AsyncRawTextToSpeechClient:
              raise ValueError("voice_id is required when using the default Camb.ai provider.")
 
         if self._client_wrapper.tts_provider == "baseten":
-            if speech_model == "mars-flash":
+            if speech_model is OMIT or speech_model is None or speech_model in _BASETEN_SUPPORTED_SPEECH_MODELS:
                 async with async_baseten_tts(
                     self._client_wrapper,
                     text=text,
@@ -581,7 +604,10 @@ class AsyncRawTextToSpeechClient:
                     yield r
                 return
             else:
-                raise ValueError("Baseten provider can only be used with 'mars-pro' speech model.")
+                raise ValueError(
+                    f"{self._client_wrapper.tts_provider} provider only supports "
+                    "'mars-8.1-flash-beta', 'mars-pro', or 'mars-flash' speech models (or omitted)."
+                )
 
         async with self._client_wrapper.httpx_client.stream(
             "tts-stream",
