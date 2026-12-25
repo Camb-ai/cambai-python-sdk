@@ -46,10 +46,12 @@ class RealtimeClient:
         realtime_base_url: typing.Optional[str] = None,
     ) -> None:
         self._client_wrapper = client_wrapper
+        self._realtime_base_url = realtime_base_url or DEFAULT_REALTIME_BASE_URL
 
     async def connect(
         self,
         *,
+        base_url: typing.Optional[str] = None,
         transport: typing.Optional[Transport] = None,
         **options: typing.Any,
     ) -> RealtimeSession:
@@ -77,7 +79,7 @@ class RealtimeClient:
         """
         return await _connect(
             api_key=self._api_key(),
-            base_url=DEFAULT_REALTIME_BASE_URL,
+            base_url=base_url or self._realtime_base_url,
             transport=transport,
             extra_headers=self._client_wrapper.get_custom_headers(),
             **options,
@@ -88,6 +90,7 @@ class RealtimeClient:
         *,
         local_speaker: typing.Optional[typing.Mapping[str, typing.Any]] = None,
         other_party: typing.Optional[typing.Mapping[str, typing.Any]] = None,
+        base_url: typing.Optional[str] = None,
         transport_factory: typing.Optional[typing.Callable[[], Transport]] = None,
         **shared_options: typing.Any,
     ) -> RealtimeSessionPair:
@@ -109,7 +112,7 @@ class RealtimeClient:
             self._api_key(),
             local_speaker=local_speaker,
             other_party=other_party,
-            base_url=DEFAULT_REALTIME_BASE_URL,
+            base_url=base_url or self._realtime_base_url,
             transport_factory=transport_factory,
             extra_headers=self._client_wrapper.get_custom_headers(),
             **shared_options,
