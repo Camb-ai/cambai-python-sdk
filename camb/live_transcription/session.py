@@ -11,7 +11,7 @@ import typing
 import pydantic
 
 from .audio_source import AudioSource
-from .errors import LiveTranscriptionProtocolError
+from .errors import LiveTranscriptionConnectError, LiveTranscriptionProtocolError
 from .events import (
     PARSER_REGISTRY,
     ClosedEvent,
@@ -51,7 +51,10 @@ class LiveTranscriptionSession:
         self._wildcard_handlers: typing.List[WildcardHandler] = []
         self._reader_task: typing.Optional[asyncio.Task[None]] = None
         self._closed = asyncio.Event()
+        # Set on Ready, or on close so that waiters wake up; ``_received_ready``
+        # tells the two apart.
         self._ready = asyncio.Event()
+        self._received_ready = False
         self._send_lock = asyncio.Lock()
         self._is_closing = False
 
@@ -78,14 +81,27 @@ class LiveTranscriptionSession:
 
     @property
     def is_ready(self) -> bool:
-        return self._ready.is_set()
+        """True once the server has sent ``Ready``."""
+        return self._received_ready
 
     @property
     def is_closed(self) -> bool:
         return self._closed.is_set()
 
     async def wait_until_ready(self, timeout: typing.Optional[float] = None) -> None:
+        """Block until the server is accepting audio.
+
+        Raises :class:`LiveTranscriptionConnectError` if the socket closes
+        before ``Ready`` arrives, and ``asyncio.TimeoutError`` if ``timeout``
+        elapses first.
+        """
         await asyncio.wait_for(self._ready.wait(), timeout=timeout)
+        if not self._received_ready:
+            code = self._transport.close_code or 1000
+            reason = self._transport.close_reason or ""
+            raise LiveTranscriptionConnectError(
+                f"Session closed before Ready: code={code} reason={reason}"
+            )
 
     async def run_until_closed(self) -> None:
         await self._closed.wait()
@@ -202,6 +218,7 @@ class LiveTranscriptionSession:
                 ) from exc
 
         if event_type is ServerMessageType.READY:
+            self._received_ready = True
             self._ready.set()
 
         await self._fan_out(event_type, payload)
@@ -214,7 +231,7 @@ class LiveTranscriptionSession:
         reason = self._transport.close_reason or ""
         payload = ClosedEvent(code=code, reason=reason)
         # Unblock anyone awaiting Ready: if we close without ever becoming
-        # ready, set the event so callers fail fast rather than hanging.
+        # ready, set the event so wait_until_ready raises rather than hanging.
         if not self._ready.is_set():
             self._ready.set()
         await self._fan_out(ServerMessageType.CLOSED, payload)
