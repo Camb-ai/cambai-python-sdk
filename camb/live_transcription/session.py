@@ -152,7 +152,9 @@ class LiveTranscriptionSession:
         except Exception:  # transport may already be torn down
             _log.debug("CloseStream send failed; closing transport directly", exc_info=True)
         await self._transport.close(code=1000)
-        if self._reader_task is not None:
+        # Event handlers run in the reader task. When one of them calls close(), the
+        # task cannot wait for itself; it finishes once the handler returns.
+        if self._reader_task is not None and self._reader_task is not asyncio.current_task():
             try:
                 await asyncio.wait_for(self._reader_task, timeout=5.0)
             except asyncio.TimeoutError:

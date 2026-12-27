@@ -80,7 +80,12 @@ class RealtimeSessionPair:
         )
 
     async def close(self) -> None:
-        await asyncio.gather(self.local_speaker_session.close(), self.other_party_session.close())
+        # Not gathered: that would run each close() in a new task, where a session cannot tell
+        # that it is being closed from one of its own event handlers.
+        try:
+            await self.local_speaker_session.close()
+        finally:
+            await self.other_party_session.close()
 
 
 class _SourceLanguageToTargetLanguageLink:
