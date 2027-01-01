@@ -72,11 +72,11 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 
 | Model Name | Sample Rate | Locales | Description |
 | :--- | :--- | :--- | :--- |
-| **`mars-x-instruct`** | **24 kHz** | **145** | **(Recommended for most expressive outputs)** Latest instruction-guided model supporting `user_instructions` and inline expressive tags for style, tone, and delivery control. |
+| **`mars-x-instruct`** | **24 kHz** | **146** | **(Recommended for most expressive outputs)** Latest instruction-guided model supporting `user_instructions` and inline expressive tags for style, tone, and delivery control. |
 | **`mars-8.1-flash`** | **48 kHz** | **314** | Recommended low-latency Flash model (fastest MARS 8.1; inline CMU phonemes & non-verbal tags). |
 | **`mars-8.1-pro`** | **48 kHz** | **314** | High-fidelity Pro model with widest language and accent coverage (inline CMU phonemes & non-verbal tags). |
 | **`mars-pro`** *(Deprecated)* | **48 kHz** | **33** | Deprecated — use `mars-8.1-pro` instead. Legacy MARS 8 model retained for backward compatibility (still the server default when `speech_model` is omitted). |
-| **`mars-instruct`** *(Deprecated)* | **22.05 kHz** | **145** | Deprecated — use `mars-x-instruct` instead. Legacy MARS 8 instruct model retained for backward compatibility. |
+| **`mars-instruct`** *(Deprecated)* | **22.05 kHz** | **146** | Deprecated — use `mars-x-instruct` instead. Legacy MARS 8 instruct model retained for backward compatibility. |
 | **`mars-flash`** *(Deprecated)* | **22.05 kHz** (up to 48 kHz) | **33** | Deprecated — use `mars-8.1-flash` instead. Legacy low-latency MARS 8 model retained for backward compatibility. |
 
 #### TTS request options
